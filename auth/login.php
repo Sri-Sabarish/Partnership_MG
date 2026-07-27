@@ -3,6 +3,12 @@ if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
 require_once '../config/db.php';
+require_once '../includes/auth.php';
+
+// If user is already logged in, redirect to their role dashboard
+if (isLoggedIn()) {
+    redirectBasedOnRole();
+}
 
 $error = '';
 $selectedRole = $_POST['role'] ?? $_GET['role'] ?? 'admin';
@@ -27,8 +33,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $_SESSION['name'] = 'System Admin';
                 $_SESSION['role'] = 'admin';
 
-                header("Location: ../index.php");
-                exit();
+                redirectBasedOnRole();
             }
         } else {
             // Database lookup for Reseller / Customer
@@ -57,8 +62,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         $_SESSION['name'] = $user['name'];
                         $_SESSION['role'] = $user['role'];
 
-                        header("Location: ../index.php");
-                        exit();
+                        redirectBasedOnRole();
                     }
                 } else {
                     $error = "Invalid Email or Password.";
@@ -75,8 +79,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     $_SESSION['name'] = $u['name'];
                     $_SESSION['role'] = $u['role'];
 
-                    header("Location: ../index.php");
-                    exit();
+                    redirectBasedOnRole();
                 }
             } else {
                 $error = "No active account found with this email.";
